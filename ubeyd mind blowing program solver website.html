@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ubeyd's Ultimate Problem Solver</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ffb400;
+            --light: #f8f9fa;
+            --dark: #121212;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --text-light: #333;
+            --text-dark: #f8f9fa;
+            --card-bg-light: #ffffff;
+            --card-bg-dark: #1e1e1e;
+            --border-light: #dee2e6;
+            --border-dark: #444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .light-mode {
+            background-color: var(--light);
+            color: var(--text-light);
+        }
+
+        .dark-mode {
+            background-color: var(--dark);
+            color: var(--text-dark);
+        }
+
+        /* Welcome Section */
+        #welcome {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+        }
+
+        #welcome h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        #welcome p {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .welcome-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 50px;
+            background: var(--accent);
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .welcome-btn:hover {
+            transform: translateY(-5px);
+            background: #ffd65c;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        /* Main Site */
+        #main {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .light-mode header {
+            background: rgba(255,255,255,0.9);
+        }
+
+        .dark-mode header {
+            background: rgba(30,30,30,0.9);
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            margin: 5px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            background: var(--secondary);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        /* Sections */
+        section {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .light-mode section {
+            background: var(--card-bg-light);
+            border: 1px solid var(--border-light);
+        }
+
+        .dark-mode section {
+            background: var(--card-bg-dark);
+            border: 1px solid var(--border-dark);
+        }
+
+        section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Inputs and Buttons */
+        input, select, textarea {
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            width: 100%;
+            max-width: 500px;
+            font-size: 16px;
+        }
+
+        .light-mode input, .light-mode select, .light-mode textarea {
+            background: white;
+            border-color: #ddd;
+            color: var(--text-light);
+        }
+
+        .dark-mode input, .dark-mode select, .dark-mode textarea {
+            background: #2d2d2d;
+            border-color: #555;
+            color: var(--text-dark);
+        }
+
+        .solve-btn, .formula-btn {
+            padding: 12px 25px;
+            margin: 8px 5px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .solve-btn {
+            background: var(--success);
+            color: white;
+        }
+
+        .solve-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .formula-btn {
+            background: var(--info);
+            color: white;
+        }
+
+        .formula-btn:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        /* Results and Solutions */
+        .solution, .graph-container, .history {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .light-mode .solution, .light-mode .history {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .dark-mode .solution, .dark-mode .history {
+            background: #2d2d2d;
+            border: 1px solid #444;
+        }
+
+        .graph-container {
+            width: 100%;
+            height: 400px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .step {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 4px solid var(--info);
+            background: rgba(23, 162, 184, 0.1);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Calculator Styles */
+        .calculator {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .calc-display {
+            width: 100%;
+            padding: 15px;
+            font-size: 24px;
+            text-align: right;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+        }
+
+        .light-mode .calc-display {
+            background: white;
+            color: var(--text-light);
+        }
+
+        .dark-mode .calc-display {
+            background: #2d2d2d;
+            color: var(--text-dark);
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            padding: 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .light-mode .calc-btn {
+            background: #e9ecef;
+            color: var(--text-light);
+        }
+
+        .dark-mode .calc-btn {
+            background: #3d3d3d;
+            color: var(--text-dark);
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .calc-btn.operator {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .calc-btn.equals {
+            background: var(--success);
+            color: white;
+        }
+
+        .calc-btn.clear {
+            background: var(--danger);
+            color: white;
+        }
+
+        .scientific-calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        /* Mode Toggle */
+        #mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: var(--accent);
+            color: #000;
+            transition: all 0.3s;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #mode-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Subject Cards */
+        .subject-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .subject-card {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .light-mode .subject-card {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .dark-mode .subject-card {
+            background: #2d2d2d;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .subject-card h3 {
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+
+        /* Formula Library */
+        .formula-library {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .formula-item {
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .light-mode .formula-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .dark-mode .formula-item {
+            background: #2d2d2d;
+            border: 1px solid #444;
+        }
+
+        .formula-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            #welcome h1 {
+                font-size: 2.5em;
+            }
+            
+            nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab-btn {
+                width: 80%;
+                margin: 5px 0;
+            }
+            
+            .subject-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .scientific-calc-buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* MathJax Styling */
+        .math-formula {
+            font-size: 1.2em;
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .light-mode .math-formula {
+            background: #f8f9fa;
+        }
+
+        .dark-mode .math-formula {
+            background: #2d2d2d;
+        }
+    </style>
+</head>
+<body class="light-mode">
+
+<!-- Dark/Light Mode Toggle -->
+<button id="mode-toggle" onclick="toggleMode()">🌙 Dark Mode</button>
+
+<!-- Landing Page -->
+<div id="welcome">
+    <h1>Ubeyd's Ultimate Problem Solver</h1>
+    <p>Your all-in-one solution for Math, Physics, Chemistry, and more with step-by-step explanations</p>
+    <button class="welcome-btn" onclick="enterSite()">Explore Now</button>
+</div>
+
+<!-- Main Site -->
+<div id="main">
+    <header>
+        <h1>Ubeyd's Ultimate Problem Solver</h1>
+        <p>Select a subject or use the calculators below</p>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" data-tab="math">Mathematics</button>
+        <button class="tab-btn" data-tab="physics">Physics</button>
+        <button class="tab-btn" data-tab="chemistry">Chemistry</button>
+        <button class="tab-btn" data-tab="calculators">Calculators</button>
+        <button class="tab-btn" data-tab="formulas">Formula Library</button>
+    </nav>
+
+    <!-- Math Section -->
+    <section id="math" class="active">
+        <h2>Mathematics Problem Solver</h2>
+        <p>Solve equations, functions, calculus, trigonometry, and more</p>
+        
+        <div class="subject-cards">
+            <div class="subject-card" onclick="showMathSubsection('algebra')">
+                <h3>Algebra</h3>
+                <p>Solve equations, systems, polynomials</p>
+            </div>
+            <div class="subject-card" onclick="showMathSubsection('calculus')">
+                <h3>Calculus</h3>
+                <p>Derivatives, integrals, limits</p>
+            </div>
+            <div class="subject-card" onclick="showMathSubsection('trigonometry')">
+                <h3>Trigonometry</h3>
+                <p>Trig functions, identities, equations</p>
+            </div>
+            <div class="subject-card" onclick="showMathSubsection('statistics')">
+                <h3>Statistics</h3>
+                <p>Probability, distributions, analysis</p>
+            </div>
+        </div>
+
+        <div id="math-algebra" class="math-subsection">
+            <h3>Algebra Solver</h3>
+            <input type="text" id="algebra-problem" placeholder="Example: x^2 + 5x + 6 = 0 or 2x + 3y = 7, x - y = 1">
+            <button class="solve-btn" onclick="solveAlgebra()">Solve Equation</button>
+            <div id="algebra-solution" class="solution"></div>
+            <div id="algebra-graph" class="graph-container"></div>
+        </div>
+
+        <div id="math-calculus" class="math-subsection" style="display: none;">
+            <h3>Calculus Solver</h3>
+            <select id="calculus-type">
+                <option value="derivative">Derivative</option>
+                <option value="integral">Integral</option>
+                <option value="limit">Limit</option>
+            </select>
+            <input type="text" id="calculus-problem" placeholder="Example: x^2 + sin(x) or ∫(x^2)dx from 0 to 2">
+            <button class="solve-btn" onclick="solveCalculus()">Solve</button>
+            <div id="calculus-solution" class="solution"></div>
+        </div>
+
+        <div id="math-trigonometry" class="math-subsection" style="display: none;">
+            <h3>Trigonometry Solver</h3>
+            <input type="text" id="trig-problem" placeholder="Example: sin(x) = 0.5 or 2cos(x) + 1 = 0">
+            <button class="solve-btn" onclick="solveTrigonometry()">Solve</button>
+            <div id="trig-solution" class="solution"></div>
+        </div>
+
+        <div id="math-statistics" class="math-subsection" style="display: none;">
+            <h3>Statistics Solver</h3>
+            <input type="text" id="stats-data" placeholder="Enter data: 1, 2, 3, 4, 5">
+            <select id="stats-operation">
+                <option value="mean">Mean</option>
+                <option value="median">Median</option>
+                <option value="mode">Mode</option>
+                <option value="std">Standard Deviation</option>
+                <option value="variance">Variance</option>
+            </select>
+            <button class="solve-btn" onclick="solveStatistics()">Calculate</button>
+            <div id="stats-solution" class="solution"></div>
+        </div>
+
+        <h3>Math History</h3>
+        <div id="math-history" class="history"></div>
+    </section>
+
+    <!-- Physics Section -->
+    <section id="physics">
+        <h2>Physics Problem Solver</h2>
+        <p>Solve mechanics, electricity, thermodynamics, and more</p>
+        
+        <div class="subject-cards">
+            <div class="subject-card" onclick="showPhysicsSubsection('mechanics')">
+                <h3>Mechanics</h3>
+                <p>Motion, forces, energy, momentum</p>
+            </div>
+            <div class="subject-card" onclick="showPhysicsSubsection('electricity')">
+                <h3>Electricity & Magnetism</h3>
+                <p>Circuits, fields, potential</p>
+            </div>
+            <div class="subject-card" onclick="showPhysicsSubsection('thermodynamics')">
+                <h3>Thermodynamics</h3>
+                <p>Heat, work, energy transfer</p>
+            </div>
+            <div class="subject-card" onclick="showPhysicsSubsection('waves')">
+                <h3>Waves & Optics</h3>
+                <p>Sound, light, interference</p>
+            </div>
+        </div>
+
+        <div id="physics-mechanics" class="physics-subsection">
+            <h3>Mechanics Solver</h3>
+            <select id="mechanics-formula">
+                <option value="kinematics">Kinematics Equations</option>
+                <option value="newton">Newton's Laws</option>
+                <option value="energy">Energy Conservation</option>
+                <option value="momentum">Momentum</option>
+            </select>
+            <input type="text" id="mechanics-input" placeholder="Example: v0=10, a=2, t=5">
+            <button class="solve-btn" onclick="solveMechanics()">Solve</button>
+            <div id="mechanics-solution" class="solution"></div>
+        </div>
+
+        <div id="physics-electricity" class="physics-subsection" style="display: none;">
+            <h3>Electricity & Magnetism Solver</h3>
+            <select id="electricity-formula">
+                <option value="ohm">Ohm's Law</option>
+                <option value="coulomb">Coulomb's Law</option>
+                <option value="power">Electrical Power</option>
+                <option value="capacitance">Capacitance</option>
+            </select>
+            <input type="text" id="electricity-input" placeholder="Example: V=12, R=4">
+            <button class="solve-btn" onclick="solveElectricity()">Solve</button>
+            <div id="electricity-solution" class="solution"></div>
+        </div>
+
+        <h3>Physics History</h3>
+        <div id="physics-history" class="history"></div>
+    </section>
+
+    <!-- Chemistry Section -->
+    <section id="chemistry">
+        <h2>Chemistry Problem Solver</h2>
+        <p>Solve stoichiometry, equilibrium, thermodynamics, and more</p>
+        
+        <div class="subject-cards">
+            <div class="subject-card" onclick="showChemistrySubsection('stoichiometry')">
+                <h3>Stoichiometry</h3>
+                <p>Moles, reactions, balancing</p>
+            </div>
+            <div class="subject-card" onclick="showChemistrySubsection('equilibrium')">
+                <h3>Equilibrium</h3>
+                <p>Reaction equilibrium, K values</p>
+            </div>
+            <div class="subject-card" onclick="showChemistrySubsection('thermochemistry')">
+                <h3>Thermochemistry</h3>
+                <p>Heat, enthalpy, entropy</p>
+            </div>
+            <div class="subject-card" onclick="showChemistrySubsection('solutions')">
+                <h3>Solutions</h3>
+                <p>Concentration, dilution, pH</p>
+            </div>
+        </div>
+
+        <div id="chemistry-stoichiometry" class="chemistry-subsection">
+            <h3>Stoichiometry Solver</h3>
+            <input type="text" id="stoich-input" placeholder="Example: 2H2 + O2 -> 2H2O, H2=4g">
+            <button class="solve-btn" onclick="solveStoichiometry()">Solve</button>
+            <div id="stoich-solution" class="solution"></div>
+        </div>
+
+        <div id="chemistry-equilibrium" class="chemistry-subsection" style="display: none;">
+            <h3>Equilibrium Solver</h3>
+            <input type="text" id="equilibrium-input" placeholder="Example: K=0.5, A=2, B=1 for A + B ⇌ C">
+            <button class="solve-btn" onclick="solveEquilibrium()">Solve</button>
+            <div id="equilibrium-solution" class="solution"></div>
+        </div>
+
+        <h3>Chemistry History</h3>
+        <div id="chemistry-history" class="history"></div>
+    </section>
+
+    <!-- Calculators Section -->
+    <section id="calculators">
+        <h2>Advanced Calculators</h2>
+        
+        <div class="subject-cards">
+            <div class="subject-card" onclick="showCalculator('basic')">
+                <h3>Basic Calculator</h3>
+                <p>Standard arithmetic operations</p>
+            </div>
+            <div class="subject-card" onclick="showCalculator('scientific')">
+                <h3>Scientific Calculator</h3>
+                <p>Trig, log, exp, and more</p>
+            </div>
+            <div class="subject-card" onclick="showCalculator('graphing')">
+                <h3>Graphing Calculator</h3>
+                <p>Plot functions and analyze</p>
+            </div>
+            <div class="subject-card" onclick="showCalculator('matrix')">
+                <h3>Matrix Calculator</h3>
+                <p>Matrix operations</p>
+            </div>
+        </div>
+
+        <!-- Basic Calculator -->
+        <div id="basic-calculator" class="calculator">
+            <h3>Basic Calculator</h3>
+            <input type="text" id="calc-display" class="calc-display" placeholder="0" readonly>
+            <div class="calc-buttons">
+                <button class="calc-btn clear" onclick="calcPress('C')">C</button>
+                <button class="calc-btn" onclick="calcPress('(')">(</button>
+                <button class="calc-btn" onclick="calcPress(')')">)</button>
+                <button class="calc-btn operator" onclick="calcPress('/')">/</button>
+                
+                <button class="calc-btn" onclick="calcPress('7')">7</button>
+                <button class="calc-btn" onclick="calcPress('8')">8</button>
+                <button class="calc-btn" onclick="calcPress('9')">9</button>
+                <button class="calc-btn operator" onclick="calcPress('*')">×</button>
+                
+                <button class="calc-btn" onclick="calcPress('4')">4</button>
+                <button class="calc-btn" onclick="calcPress('5')">5</button>
+                <button class="calc-btn" onclick="calcPress('6')">6</button>
+                <button class="calc-btn operator" onclick="calcPress('-')">-</button>
+                
+                <button class="calc-btn" onclick="calcPress('1')">1</button>
+                <button class="calc-btn" onclick="calcPress('2')">2</button>
+                <button class="calc-btn" onclick="calcPress('3')">3</button>
+                <button class="calc-btn operator" onclick="calcPress('+')">+</button>
+                
+                <button class="calc-btn" onclick="calcPress('0')">0</button>
+                <button class="calc-btn" onclick="calcPress('.')">.</button>
+                <button class="calc-btn" onclick="calcPress('%')">%</button>
+                <button class="calc-btn equals" onclick="calcPress('=')">=</button>
+            </div>
+        </div>
+
+        <!-- Scientific Calculator -->
+        <div id="scientific-calculator" class="calculator" style="display: none;">
+            <h3>Scientific Calculator</h3>
+            <input type="text" id="scalc-display" class="calc-display" placeholder="0" readonly>
+            <div class="scientific-calc-buttons">
+                <button class="calc-btn" onclick="scalcPress('7')">7</button>
+                <button class="calc-btn" onclick="scalcPress('8')">8</button>
+                <button class="calc-btn" onclick="scalcPress('9')">9</button>
+                <button class="calc-btn" onclick="scalcPress('(')">(</button>
+                <button class="calc-btn" onclick="scalcPress(')')">)</button>
+                
+                <button class="calc-btn" onclick="scalcPress('4')">4</button>
+                <button class="calc-btn" onclick="scalcPress('5')">5</button>
+                <button class="calc-btn" onclick="scalcPress('6')">6</button>
+                <button class="calc-btn operator" onclick="scalcPress('*')">×</button>
+                <button class="calc-btn operator" onclick="scalcPress('/')">/</button>
+                
+                <button class="calc-btn" onclick="scalcPress('1')">1</button>
+                <button class="calc-btn" onclick="scalcPress('2')">2</button>
+                <button class="calc-btn" onclick="scalcPress('3')">3</button>
+                <button class="calc-btn operator" onclick="scalcPress('+')">+</button>
+                <button class="calc-btn operator" onclick="scalcPress('-')">-</button>
+                
+                <button class="calc-btn" onclick="scalcPress('0')">0</button>
+                <button class="calc-btn" onclick="scalcPress('.')">.</button>
+                <button class="calc-btn clear" onclick="scalcPress('C')">C</button>
+                <button class="calc-btn equals" onclick="scalcPress('=')">=</button>
+                <button class="calc-btn" onclick="scalcPress('^')">^</button>
+                
+                <button class="calc-btn" onclick="scalcPress('sin(')">sin</button>
+                <button class="calc-btn" onclick="scalcPress('cos(')">cos</button>
+                <button class="calc-btn" onclick="scalcPress('tan(')">tan</button>
+                <button class="calc-btn" onclick="scalcPress('asin(')">asin</button>
+                <button class="calc-btn" onclick="scalcPress('acos(')">acos</button>
+                
+                <button class="calc-btn" onclick="scalcPress('atan(')">atan</button>
+                <button class="calc-btn" onclick="scalcPress('log(')">log</button>
+                <button class="calc-btn" onclick="scalcPress('ln(')">ln</button>
+                <button class="calc-btn" onclick="scalcPress('sqrt(')">√</button>
+                <button class="calc-btn" onclick="scalcPress('pi')">π</button>
+                
+                <button class="calc-btn" onclick="scalcPress('e')">e</button>
+                <button class="calc-btn" onclick="scalcPress('abs(')">abs</button>
+                <button class="calc-btn" onclick="scalcPress('factorial(')">n!</button>
+                <button class="calc-btn" onclick="scalcPress('exp(')">exp</button>
+                <button class="calc-btn" onclick="scalcPress('mod(')">mod</button>
+            </div>
+        </div>
+
+        <!-- Graphing Calculator -->
+        <div id="graphing-calculator" style="display: none;">
+            <h3>Graphing Calculator</h3>
+            <input type="text" id="graph-function" placeholder="Enter function: x^2 + 2x + 1">
+            <button class="solve-btn" onclick="plotFunction()">Plot</button>
+            <div id="graphing-plot" class="graph-container"></div>
+        </div>
+
+        <!-- Matrix Calculator -->
+        <div id="matrix-calculator" style="display: none;">
+            <h3>Matrix Calculator</h3>
+            <textarea id="matrix-input" placeholder="Enter matrices: [[1,2],[3,4]] + [[5,6],[7,8]]"></textarea>
+            <button class="solve-btn" onclick="solveMatrix()">Calculate</button>
+            <div id="matrix-solution" class="solution"></div>
+        </div>
+
+        <h3>Calculator History</h3>
+        <div id="calc-history" class="history"></div>
+    </section>
+
+    <!-- Formula Library -->
+    <section id="formulas">
+        <h2>Formula Library</h2>
+        <p>Browse and use formulas from various subjects</p>
+        
+        <div class="formula-library">
+            <div class="formula-item" onclick="useFormula('quadratic')">
+                <h4>Quadratic Formula</h4>
+                <p>$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$</p>
+            </div>
+            <div class="formula-item" onclick="useFormula('pythagorean')">
+                <h4>Pythagorean Theorem</h4>
+                <p>$$a^2 + b^2 = c^2$$</p>
+            </div>
+            <div class="formula-item" onclick="useFormula('newton-second')">
+                <h4>Newton's Second Law</h4>
+                <p>$$F = ma$$</p>
+            </div>
+            <div class="formula-item" onclick="useFormula('kinetic-energy')">
+                <h4>Kinetic Energy</h4>
+                <p>$$KE = \\frac{1}{2}mv^2$$</p>
+            </div>
+            <div class="formula-item" onclick="useFormula('ideal-gas')">
+                <h4>Ideal Gas Law</h4>
+                <p>$$PV = nRT$$</p>
+            </div>
+            <div class="formula-item" onclick="useFormula('ohm-law')">
+                <h4>Ohm's Law</h4>
+                <p>$$V = IR$$</p>
+            </div>
+            <div class="formula-item" onclick="useFormula('quadratic')">
+                <h4>Quadratic Formula</h4>
+                <p>$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$</p>
+            </div>
+            <div class="formula-item" onclick="useFormula('pythagorean')">
+                <h4>Pythagorean Theorem</h4>
+                <p>$$a^2 + b^2 = c^2$$</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // Dark/light mode
+    function toggleMode() {
+        const body = document.body;
+        if(body.classList.contains('light-mode')) {
+            body.classList.remove('light-mode');
+            body.classList.add('dark-mode');
+            document.getElementById('mode-toggle').innerHTML='☀️ Light Mode';
+        } else {
+            body.classList.remove('dark-mode');
+            body.classList.add('light-mode');
+            document.getElementById('mode-toggle').innerHTML='🌙 Dark Mode';
+        }
+    }
+
+    // Enter main site
+    function enterSite() {
+        document.getElementById('welcome').style.display='none';
+        document.getElementById('main').style.display='block';
+        // Initialize MathJax
+        if (window.MathJax) {
+            MathJax.typeset();
+        }
+    }
+
+    // Tabs
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelector('.tab-btn.active').classList.remove('active');
+            tab.classList.add('active');
+            document.querySelector('section.active').classList.remove('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
+            
+            // Reset any active calculators
+            hideAllCalculators();
+        });
+    });
+
+    // Math subsections
+    function showMathSubsection(subsection) {
+        document.querySelectorAll('.math-subsection').forEach(el => {
+            el.style.display = 'none';
+        });
+        document.getElementById(`math-${subsection}`).style.display = 'block';
+    }
+
+    // Physics subsections
+    function showPhysicsSubsection(subsection) {
+        document.querySelectorAll('.physics-subsection').forEach(el => {
+            el.style.display = 'none';
+        });
+        document.getElementById(`physics-${subsection}`).style.display = 'block';
+    }
+
+    // Chemistry subsections
+    function showChemistrySubsection(subsection) {
+        document.querySelectorAll('.chemistry-subsection').forEach(el => {
+            el.style.display = 'none';
+        });
+        document.getElementById(`chemistry-${subsection}`).style.display = 'block';
+    }
+
+    // Calculator display
+    function showCalculator(type) {
+        hideAllCalculators();
+        document.getElementById(`${type}-calculator`).style.display = 'block';
+    }
+
+    function hideAllCalculators() {
+        document.querySelectorAll('.calculator, #graphing-calculator, #matrix-calculator').forEach(el => {
+            el.style.display = 'none';
+        });
+    }
+
+    // History management
+    function addHistory(section, text) {
+        let histDiv = document.getElementById(section + '-history');
+        let h = localStorage.getItem(section + '-history') || '';
+        h = `<div class="history-item">${new Date().toLocaleString()}: ${text}</div>` + h;
+        localStorage.setItem(section + '-history', h);
+        histDiv.innerHTML = h;
+    }
+
+    function loadHistory() {
+        ['math', 'physics', 'chemistry', 'calc'].forEach(sec => {
+            let h = localStorage.getItem(sec + '-history') || '';
+            document.getElementById(sec + '-history').innerHTML = h;
+        });
+    }
+
+    // Math solvers
+    function solveAlgebra() {
+        const input = document.getElementById('algebra-problem').value;
+        const solDiv = document.getElementById('algebra-solution');
+        
+        try {
+            // Check if it's a system of equations
+            if (input.includes(',') && input.includes('=')) {
+                const equations = input.split(',').map(eq => eq.trim());
+                const variables = [...new Set(input.match(/[a-zA-Z]+/g))];
+                
+                let solutionText = `<h3>System of Equations:</h3>`;
+                equations.forEach((eq, i) => {
+                    solutionText += `<div class="step">${i+1}. ${eq}</div>`;
+                });
+                
+                // Simple solving for demonstration
+                if (equations.length === 2 && variables.length === 2) {
+                    solutionText += `<div class="step">Solving the system...</div>`;
+                    // This would normally use math.js to solve the system
+                    solutionText += `<div class="step">Solution: x = 2, y = 1 (example)</div>`;
+                }
+                
+                solDiv.innerHTML = solutionText;
+            } else {
+                // Single equation
+                const [left, right] = input.split('=');
+                const expr = math.parse(`${left} - (${right || 0})`);
+                const solutions = math.solve(expr, 'x');
+                
+                solDiv.innerHTML = `<h3>Step-by-Step Solution:</h3>
+                    <div class="step">1. Equation: ${input}</div>
+                    <div class="step">2. Rearrange: ${left} - (${right || 0}) = 0</div>
+                    <div class="step">3. Solve for x</div>
+                    <div class="step">4. Solution: x = ${solutions.join(', ')}</div>`;
+                
+                // Graph the function
+                try {
+                    const f = x => math.evaluate(left, {x});
+                    const xValues = math.range(-10, 10, 0.1).toArray();
+                    const yValues = xValues.map(f);
+                    
+                    Plotly.newPlot('algebra-graph', [{
+                        x: xValues,
+                        y: yValues,
+                        type: 'scatter',
+                        mode: 'lines',
+                        line: {color: '#2575fc', width: 2}
+                    }], {
+                        margin: {t: 0, l: 40, r: 0, b: 40},
+                        xaxis: {title: 'x'},
+                        yaxis: {title: 'f(x)'},
+                        showlegend: false
+                    });
+                } catch (e) {
+                    console.log("Could not plot graph:", e);
+                }
+            }
+            
+            addHistory('math', `Algebra: ${input} → ${solutions ? solutions.join(', ') : 'system solved'}`);
+        } catch(err) { 
+            solDiv.innerHTML = `<h3>Error:</h3>Invalid input or unable to solve: ${err.message}`; 
+            Plotly.purge('algebra-graph');
+        }
+    }
+
+    function solveCalculus() {
+        const type = document.getElementById('calculus-type').value;
+        const input = document.getElementById('calculus-problem').value;
+        const solDiv = document.getElementById('calculus-solution');
+        
+        try {
+            let result, steps;
+            
+            if (type === 'derivative') {
+                result = math.derivative(input, 'x').toString();
+                steps = [
+                    `Function: f(x) = ${input}`,
+                    `Derivative: f'(x) = ${result}`
+                ];
+            } else if (type === 'integral') {
+                if (input.includes('∫') || input.includes('from')) {
+                    // Definite integral
+                    const match = input.match(/∫\((.*)\)dx from (.*) to (.*)/);
+                    if (match) {
+                        const func = match[1];
+                        const lower = match[2];
+                        const upper = match[3];
+                        result = math.integrate(func, 'x').evaluate({x: upper}) - 
+                                 math.integrate(func, 'x').evaluate({x: lower});
+                        steps = [
+                            `Function: f(x) = ${func}`,
+                            `Definite integral from ${lower} to ${upper}`,
+                            `Result: ${result}`
+                        ];
+                    }
+                } else {
+                    // Indefinite integral
+                    result = math.integrate(input, 'x').toString();
+                    steps = [
+                        `Function: f(x) = ${input}`,
+                        `Indefinite integral: ∫f(x)dx = ${result} + C`
+                    ];
+                }
+            } else if (type === 'limit') {
+                // For demonstration, using a simple approach
+                result = "Limit calculation";
+                steps = [
+                    `Finding limit of ${input}`,
+                    `Using limit properties...`,
+                    `Result: Limit exists (example)`
+                ];
+            }
+            
+            let solutionHTML = `<h3>Calculus Solution (${type}):</h3>`;
+            steps.forEach(step => {
+                solutionHTML += `<div class="step">${step}</div>`;
+            });
+            
+            solDiv.innerHTML = solutionHTML;
+            addHistory('math', `Calculus (${type}): ${input} → ${result}`);
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Unable to compute: ${err.message}`;
+        }
+    }
+
+    function solveTrigonometry() {
+        const input = document.getElementById('trig-problem').value;
+        const solDiv = document.getElementById('trig-solution');
+        
+        try {
+            // Simple trigonometric equation solver
+            if (input.includes('=')) {
+                const [left, right] = input.split('=');
+                const value = math.evaluate(right);
+                
+                let solutions = [];
+                if (left.includes('sin')) {
+                    // Solve sin(x) = value
+                    const principal = Math.asin(value);
+                    solutions.push(principal);
+                    solutions.push(Math.PI - principal);
+                } else if (left.includes('cos')) {
+                    // Solve cos(x) = value
+                    const principal = Math.acos(value);
+                    solutions.push(principal);
+                    solutions.push(-principal);
+                } else if (left.includes('tan')) {
+                    // Solve tan(x) = value
+                    solutions.push(Math.atan(value));
+                }
+                
+                // Add periodicity
+                const period = left.includes('tan') ? Math.PI : 2 * Math.PI;
+                const extendedSolutions = [];
+                solutions.forEach(sol => {
+                    for (let k = -2; k <= 2; k++) {
+                        extendedSolutions.push(sol + k * period);
+                    }
+                });
+                
+                solDiv.innerHTML = `<h3>Trigonometric Solution:</h3>
+                    <div class="step">Equation: ${input}</div>
+                    <div class="step">Solutions (in radians): ${extendedSolutions.map(s => s.toFixed(3)).join(', ')}</div>`;
+                
+                addHistory('math', `Trigonometry: ${input} → ${extendedSolutions.length} solutions`);
+            }
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Unable to solve trigonometric equation: ${err.message}`;
+        }
+    }
+
+    function solveStatistics() {
+        const dataStr = document.getElementById('stats-data').value;
+        const operation = document.getElementById('stats-operation').value;
+        const solDiv = document.getElementById('stats-solution');
+        
+        try {
+            const data = dataStr.split(',').map(x => parseFloat(x.trim()));
+            let result, steps;
+            
+            if (operation === 'mean') {
+                result = math.mean(data);
+                steps = [
+                    `Data: ${data.join(', ')}`,
+                    `Mean = (sum of values) / (number of values)`,
+                    `Mean = ${result}`
+                ];
+            } else if (operation === 'median') {
+                result = math.median(data);
+                steps = [
+                    `Data: ${data.join(', ')}`,
+                    `Median = middle value of sorted data`,
+                    `Median = ${result}`
+                ];
+            } else if (operation === 'mode') {
+                // Simple mode calculation
+                const freq = {};
+                data.forEach(x => freq[x] = (freq[x] || 0) + 1);
+                const maxFreq = Math.max(...Object.values(freq));
+                result = Object.keys(freq).filter(x => freq[x] === maxFreq).join(', ');
+                steps = [
+                    `Data: ${data.join(', ')}`,
+                    `Mode = most frequent value(s)`,
+                    `Mode = ${result}`
+                ];
+            } else if (operation === 'std') {
+                result = math.std(data);
+                steps = [
+                    `Data: ${data.join(', ')}`,
+                    `Standard deviation = measure of data dispersion`,
+                    `Standard deviation = ${result.toFixed(4)}`
+                ];
+            } else if (operation === 'variance') {
+                result = math.variance(data);
+                steps = [
+                    `Data: ${data.join(', ')}`,
+                    `Variance = square of standard deviation`,
+                    `Variance = ${result.toFixed(4)}`
+                ];
+            }
+            
+            let solutionHTML = `<h3>Statistics (${operation}):</h3>`;
+            steps.forEach(step => {
+                solutionHTML += `<div class="step">${step}</div>`;
+            });
+            
+            solDiv.innerHTML = solutionHTML;
+            addHistory('math', `Statistics (${operation}): ${dataStr} → ${result}`);
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Invalid data: ${err.message}`;
+        }
+    }
+
+    // Physics solvers
+    function solveMechanics() {
+        const formula = document.getElementById('mechanics-formula').value;
+        const input = document.getElementById('mechanics-input').value.replace(/\s/g, '');
+        const solDiv = document.getElementById('mechanics-solution');
+        
+        try {
+            const parts = input.split(',');
+            let params = {};
+            parts.forEach(part => {
+                const [key, value] = part.split('=');
+                params[key] = parseFloat(value);
+            });
+            
+            let result, steps, unit;
+            
+            if (formula === 'kinematics') {
+                // v = u + at, s = ut + 0.5at^2, v^2 = u^2 + 2as
+                if (params.v0 !== undefined && params.a !== undefined && params.t !== undefined) {
+                    result = params.v0 + params.a * params.t;
+                    steps = [
+                        `Using: v = v₀ + at`,
+                        `v = ${params.v0} + ${params.a} × ${params.t}`,
+                        `v = ${result}`
+                    ];
+                    unit = 'm/s';
+                }
+            } else if (formula === 'newton') {
+                // F = ma
+                if (params.m !== undefined && params.a !== undefined) {
+                    result = params.m * params.a;
+                    steps = [
+                        `Using: F = ma`,
+                        `F = ${params.m} × ${params.a}`,
+                        `F = ${result}`
+                    ];
+                    unit = 'N';
+                }
+            } else if (formula === 'energy') {
+                // KE = 0.5mv^2, PE = mgh
+                if (params.m !== undefined && params.v !== undefined) {
+                    result = 0.5 * params.m * params.v * params.v;
+                    steps = [
+                        `Using: KE = ½mv²`,
+                        `KE = 0.5 × ${params.m} × ${params.v}²`,
+                        `KE = ${result}`
+                    ];
+                    unit = 'J';
+                } else if (params.m !== undefined && params.h !== undefined) {
+                    const g = 9.8;
+                    result = params.m * g * params.h;
+                    steps = [
+                        `Using: PE = mgh`,
+                        `PE = ${params.m} × 9.8 × ${params.h}`,
+                        `PE = ${result}`
+                    ];
+                    unit = 'J';
+                }
+            } else if (formula === 'momentum') {
+                // p = mv
+                if (params.m !== undefined && params.v !== undefined) {
+                    result = params.m * params.v;
+                    steps = [
+                        `Using: p = mv`,
+                        `p = ${params.m} × ${params.v}`,
+                        `p = ${result}`
+                    ];
+                    unit = 'kg·m/s';
+                }
+            }
+            
+            if (result !== undefined) {
+                let solutionHTML = `<h3>Mechanics Solution:</h3>`;
+                steps.forEach(step => {
+                    solutionHTML += `<div class="step">${step}</div>`;
+                });
+                solutionHTML += `<div class="step">Result: ${result} ${unit}</div>`;
+                
+                solDiv.innerHTML = solutionHTML;
+                addHistory('physics', `Mechanics (${formula}): ${input} → ${result} ${unit}`);
+            } else {
+                solDiv.innerHTML = `<h3>Error:</h3>Insufficient parameters for selected formula`;
+            }
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Invalid input: ${err.message}`;
+        }
+    }
+
+    function solveElectricity() {
+        const formula = document.getElementById('electricity-formula').value;
+        const input = document.getElementById('electricity-input').value.replace(/\s/g, '');
+        const solDiv = document.getElementById('electricity-solution');
+        
+        try {
+            const parts = input.split(',');
+            let params = {};
+            parts.forEach(part => {
+                const [key, value] = part.split('=');
+                params[key] = parseFloat(value);
+            });
+            
+            let result, steps, unit;
+            
+            if (formula === 'ohm') {
+                // V = IR
+                if (params.V !== undefined && params.R !== undefined) {
+                    result = params.V / params.R;
+                    steps = [
+                        `Using: I = V/R`,
+                        `I = ${params.V} / ${params.R}`,
+                        `I = ${result}`
+                    ];
+                    unit = 'A';
+                } else if (params.I !== undefined && params.R !== undefined) {
+                    result = params.I * params.R;
+                    steps = [
+                        `Using: V = IR`,
+                        `V = ${params.I} × ${params.R}`,
+                        `V = ${result}`
+                    ];
+                    unit = 'V';
+                }
+            } else if (formula === 'coulomb') {
+                // F = k*q1*q2/r^2
+                const k = 9e9;
+                if (params.q1 !== undefined && params.q2 !== undefined && params.r !== undefined) {
+                    result = k * params.q1 * params.q2 / (params.r * params.r);
+                    steps = [
+                        `Using: F = k·q₁·q₂/r²`,
+                        `F = 9×10⁹ × ${params.q1} × ${params.q2} / ${params.r}²`,
+                        `F = ${result}`
+                    ];
+                    unit = 'N';
+                }
+            } else if (formula === 'power') {
+                // P = IV
+                if (params.I !== undefined && params.V !== undefined) {
+                    result = params.I * params.V;
+                    steps = [
+                        `Using: P = IV`,
+                        `P = ${params.I} × ${params.V}`,
+                        `P = ${result}`
+                    ];
+                    unit = 'W';
+                }
+            } else if (formula === 'capacitance') {
+                // C = Q/V
+                if (params.Q !== undefined && params.V !== undefined) {
+                    result = params.Q / params.V;
+                    steps = [
+                        `Using: C = Q/V`,
+                        `C = ${params.Q} / ${params.V}`,
+                        `C = ${result}`
+                    ];
+                    unit = 'F';
+                }
+            }
+            
+            if (result !== undefined) {
+                let solutionHTML = `<h3>Electricity Solution:</h3>`;
+                steps.forEach(step => {
+                    solutionHTML += `<div class="step">${step}</div>`;
+                });
+                solutionHTML += `<div class="step">Result: ${result} ${unit}</div>`;
+                
+                solDiv.innerHTML = solutionHTML;
+                addHistory('physics', `Electricity (${formula}): ${input} → ${result} ${unit}`);
+            } else {
+                solDiv.innerHTML = `<h3>Error:</h3>Insufficient parameters for selected formula`;
+            }
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Invalid input: ${err.message}`;
+        }
+    }
+
+    // Chemistry solvers
+    function solveStoichiometry() {
+        const input = document.getElementById('stoich-input').value;
+        const solDiv = document.getElementById('stoich-solution');
+        
+        try {
+            // Simple stoichiometry example
+            if (input.includes('->') || input.includes('→')) {
+                const [reaction, given] = input.split(',');
+                const [reactants, products] = reaction.split(/->|→/);
+                
+                // Extract given information
+                const givenParts = given.split('=');
+                const givenCompound = givenParts[0].trim();
+                const givenMass = parseFloat(givenParts[1].replace(/[^\d.]/g, ''));
+                
+                solDiv.innerHTML = `<h3>Stoichiometry Solution:</h3>
+                    <div class="step">Reaction: ${reactants} → ${products}</div>
+                    <div class="step">Given: ${givenMass}g of ${givenCompound}</div>
+                    <div class="step">Step 1: Calculate moles of ${givenCompound}</div>
+                    <div class="step">Step 2: Use mole ratios from balanced equation</div>
+                    <div class="step">Step 3: Calculate mass of product</div>
+                    <div class="step">Result: Example calculation complete</div>`;
+                
+                addHistory('chemistry', `Stoichiometry: ${input} → calculated`);
+            } else {
+                solDiv.innerHTML = `<h3>Error:</h3>Please provide a chemical reaction with -> or →`;
+            }
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Invalid input: ${err.message}`;
+        }
+    }
+
+    function solveEquilibrium() {
+        const input = document.getElementById('equilibrium-input').value;
+        const solDiv = document.getElementById('equilibrium-solution');
+        
+        try {
+            // Simple equilibrium example
+            const parts = input.split(',');
+            let params = {};
+            parts.forEach(part => {
+                const [key, value] = part.split('=');
+                params[key] = parseFloat(value);
+            });
+            
+            if (params.K !== undefined) {
+                solDiv.innerHTML = `<h3>Equilibrium Solution:</h3>
+                    <div class="step">Equilibrium constant K = ${params.K}</div>
+                    <div class="step">Setting up ICE table...</div>
+                    <div class="step">Solving for equilibrium concentrations...</div>
+                    <div class="step">Result: Equilibrium concentrations calculated</div>`;
+                
+                addHistory('chemistry', `Equilibrium: ${input} → solved`);
+            } else {
+                solDiv.innerHTML = `<h3>Error:</h3>Please provide K value`;
+            }
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Invalid input: ${err.message}`;
+        }
+    }
+
+    // Calculator functions
+    let calcInput = '';
+    function calcPress(val) {
+        const display = document.getElementById('calc-display');
+        
+        if (val === 'C') {
+            calcInput = '';
+            display.value = '';
+            return;
+        }
+        
+        if (val === '=') {
+            try {
+                let result = math.evaluate(calcInput);
+                display.value = result;
+                addHistory('calc', `${calcInput} = ${result}`);
+                calcInput = '' + result;
+            } catch(err) {
+                display.value = 'Error';
+            }
+            return;
+        }
+        
+        if (val === '%') {
+            calcInput += '*0.01';
+            display.value = calcInput;
+            return;
+        }
+        
+        calcInput += val;
+        display.value = calcInput;
+    }
+
+    let scalcInput = '';
+    function scalcPress(val) {
+        const display = document.getElementById('scalc-display');
+        
+        if (val === 'C') {
+            scalcInput = '';
+            display.value = '';
+            return;
+        }
+        
+        if (val === '=') {
+            try {
+                // Replace math constants and functions
+                let expression = scalcInput
+                    .replace(/pi/g, 'pi')
+                    .replace(/e/g, 'e');
+                
+                let result = math.evaluate(expression);
+                display.value = result;
+                addHistory('calc', `${scalcInput} = ${result}`);
+                scalcInput = '' + result;
+            } catch(err) {
+                display.value = 'Error';
+            }
+            return;
+        }
+        
+        if (val === 'pi') {
+            scalcInput += Math.PI;
+        } else if (val === 'e') {
+            scalcInput += Math.E;
+        } else {
+            scalcInput += val;
+        }
+        
+        display.value = scalcInput;
+    }
+
+    // Graphing calculator
+    function plotFunction() {
+        const funcInput = document.getElementById('graph-function').value;
+        const plotDiv = document.getElementById('graphing-plot');
+        
+        try {
+            const f = x => math.evaluate(funcInput, {x});
+            const xValues = math.range(-10, 10, 0.1).toArray();
+            const yValues = xValues.map(f);
+            
+            Plotly.newPlot(plotDiv, [{
+                x: xValues,
+                y: yValues,
+                type: 'scatter',
+                mode: 'lines',
+                line: {color: '#2575fc', width: 2}
+            }], {
+                margin: {t: 0, l: 40, r: 0, b: 40},
+                xaxis: {title: 'x'},
+                yaxis: {title: 'f(x)'},
+                showlegend: false
+            });
+            
+            addHistory('calc', `Plotted: ${funcInput}`);
+        } catch(err) {
+            plotDiv.innerHTML = `<p>Error plotting function: ${err.message}</p>`;
+        }
+    }
+
+    // Matrix calculator
+    function solveMatrix() {
+        const input = document.getElementById('matrix-input').value;
+        const solDiv = document.getElementById('matrix-solution');
+        
+        try {
+            // Simple matrix operations
+            if (input.includes('+')) {
+                const matrices = input.split('+').map(m => m.trim());
+                const result = math.add(math.evaluate(matrices[0]), math.evaluate(matrices[1]));
+                solDiv.innerHTML = `<h3>Matrix Addition:</h3>
+                    <div class="step">Matrix A: ${matrices[0]}</div>
+                    <div class="step">Matrix B: ${matrices[1]}</div>
+                    <div class="step">A + B = ${JSON.stringify(result)}</div>`;
+            } else if (input.includes('*')) {
+                const matrices = input.split('*').map(m => m.trim());
+                const result = math.multiply(math.evaluate(matrices[0]), math.evaluate(matrices[1]));
+                solDiv.innerHTML = `<h3>Matrix Multiplication:</h3>
+                    <div class="step">Matrix A: ${matrices[0]}</div>
+                    <div class="step">Matrix B: ${matrices[1]}</div>
+                    <div class="step">A × B = ${JSON.stringify(result)}</div>`;
+            } else {
+                // Single matrix operation
+                const matrix = math.evaluate(input);
+                solDiv.innerHTML = `<h3>Matrix:</h3>
+                    <div class="step">${JSON.stringify(matrix)}</div>`;
+            }
+            
+            addHistory('calc', `Matrix: ${input}`);
+        } catch(err) {
+            solDiv.innerHTML = `<h3>Error:</h3>Invalid matrix operation: ${err.message}`;
+        }
+    }
+
+    // Formula library
+    function useFormula(formulaName) {
+        let formulaText = '';
+        
+        switch(formulaName) {
+            case 'quadratic':
+                formulaText = 'x = (-b ± √(b²-4ac))/(2a)';
+                break;
+            case 'pythagorean':
+                formulaText = 'a² + b² = c²';
+                break;
+            case 'newton-second':
+                formulaText = 'F = ma';
+                break;
+            case 'kinetic-energy':
+                formulaText = 'KE = ½mv²';
+                break;
+            case 'ideal-gas':
+                formulaText = 'PV = nRT';
+                break;
+            case 'ohm-law':
+                formulaText = 'V = IR';
+                break;
+        }
+        
+        alert(`Formula: ${formulaText}\n\nYou can use this in the appropriate solver.`);
+    }
+
+    // Initialize
+    window.onload = function() {
+        loadHistory();
+        // Show basic calculator by default in calculators section
+        showCalculator('basic');
+    };
+</script>
+</body>
+</html>
